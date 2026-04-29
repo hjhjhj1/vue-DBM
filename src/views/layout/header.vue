@@ -13,7 +13,12 @@
           <div class="tools">
             <el-tooltip :content="theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'" placement="bottom">
               <span class="theme-toggle" @click="toggleTheme">
-                <i :class="theme === 'dark' ? 'el-icon-sunny' : 'el-icon-moon'"></i>
+                <svg v-if="theme === 'dark'" class="icon-sun" viewBox="0 0 24 24" width="20" height="20">
+                  <path fill="currentColor" d="M12 18a6 6 0 1 0-6-6 6.006 6.006 0 0 0 6 6Zm0-10a4 4 0 1 1-4 4 4 4 0 0 1 4-4Zm0-6a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1Zm0 18a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1ZM4.22 5.636a1 1 0 0 1 1.414 0l1.414 1.414a1 1 0 0 1-1.414 1.414L4.22 7.05a1 1 0 0 1 0-1.414Zm12.728 12.728a1 1 0 0 1 1.414 0l1.414 1.414a1 1 0 0 1-1.414 1.414l-1.414-1.414a1 1 0 0 1 0-1.414ZM1 13a1 1 0 0 1 0-2h2a1 1 0 0 1 0 2H1Zm18 0a1 1 0 0 1 0-2h2a1 1 0 0 1 0 2h-2ZM5.636 19.778a1 1 0 0 1 0-1.414l1.414-1.414a1 1 0 0 1 1.414 1.414L7.05 19.778a1 1 0 0 1-1.414 0Zm12.728-12.728a1 1 0 0 1 0-1.414l1.414-1.414a1 1 0 1 1 1.414 1.414l-1.414 1.414a1 1 0 0 1-1.414 0Z"/>
+                </svg>
+                <svg v-else class="icon-moon" viewBox="0 0 24 24" width="20" height="20">
+                  <path fill="currentColor" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/>
+                </svg>
               </span>
             </el-tooltip>
           </div>
@@ -114,12 +119,14 @@ export default {
         display: inline-block;
         line-height: 64px;
         vertical-align: middle;
-        i {
-          font-size: 20px;
+        svg {
+          fill: var(--color-text-header);
           color: var(--color-text-header);
-          transition: transform 0.3s ease, color 0.3s ease;
+          transition: transform 0.3s ease, color 0.3s ease, fill 0.3s ease;
+          vertical-align: middle;
         }
-        &:hover i {
+        &:hover svg {
+          fill: var(--color-primary);
           color: var(--color-primary);
           transform: rotate(180deg);
         }
