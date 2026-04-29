@@ -1,13 +1,10 @@
 <!-- 左侧菜单栏 -->
 <template>
   <el-scrollbar class="el-scrollbar">
-    <el-menu mode="vertical" :show-timeout="200" router :default-active="$route.path" @open="resizeWidth" @close="resizeWidth" background-color="#fff" text-color="#304156" active-text-color="#409EFF">
+    <el-menu mode="vertical" :show-timeout="200" router :default-active="$route.path" @open="resizeWidth" @close="resizeWidth" :background-color="menuBgColor" :text-color="menuTextColor" :active-text-color="menuActiveTextColor">
       <sidebar-item :routes="permissionRouters"></sidebar-item>
     </el-menu>
   </el-scrollbar>
-  <!-- <div class="scroll-container" :style="{width:width}" ref="scrollContainer">
-    
-  </div> -->
 </template>
 
 <script>
@@ -24,7 +21,16 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(["permissionRouters"])
+    ...mapGetters(["permissionRouters", "theme"]),
+    menuBgColor() {
+      return this.theme === 'dark' ? '#1f1f1f' : '#ffffff';
+    },
+    menuTextColor() {
+      return this.theme === 'dark' ? '#a3a6ad' : '#304156';
+    },
+    menuActiveTextColor() {
+      return '#409EFF';
+    }
   },
   methods: {}
 };
@@ -32,6 +38,6 @@ export default {
 <style lang="less" scoped>
 .el-scrollbar {
   height: 100%;
-  background-color: #fff;
+  background-color: var(--color-bg-sidebar);
 }
 </style>

@@ -70,7 +70,7 @@ export default {
 .layout-content {
   position: absolute;
   width: 100%;
-  background-color: #fafafa;
+  background-color: var(--color-bg-secondary);
   top: 64px;
   bottom: 50px;
   height: auto;
@@ -88,7 +88,7 @@ export default {
       flex: 1;
       width: 100%;
       height: 100%;
-      background-color: #fff;
+      background-color: var(--color-bg-content);
       position: relative;
       .top {
         float: left;
@@ -97,12 +97,13 @@ export default {
         height: 50px;
         line-height: 50px;
         border-right: none;
-        border-bottom: 1px solid #e6e6e6;
-        border-left: 1px solid #e6e6e6;
+        border-bottom: 1px solid var(--color-border-primary);
+        border-left: 1px solid var(--color-border-primary);
         i {
           float: left;
           font-size: 20px;
           cursor: pointer;
+          color: var(--color-text-secondary);
         }
         .breadcrumb {
           padding-top: 18px;
@@ -117,7 +118,7 @@ export default {
         top: 50px;
         bottom: 0px;
         left: 0px;
-        border-left: 1px solid #e6e6e6;
+        border-left: 1px solid var(--color-border-primary);
       }
     }
   }

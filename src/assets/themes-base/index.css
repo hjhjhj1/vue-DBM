@@ -1,3 +1,5 @@
+@import "./theme-variables.css";
+@import "./theme-element-dark.css";
 @import "./base.css";
 @import "./pagaination.css";
 @import "./table.css";

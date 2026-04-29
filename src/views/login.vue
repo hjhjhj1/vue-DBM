@@ -103,6 +103,7 @@ export default {
   background-repeat: no-repeat;
   background-position: center 110px;
   background-size: 100%;
+  background-color: var(--color-bg-primary);
   .page-center {
     position: absolute;
     width: 400px;
@@ -119,7 +120,7 @@ export default {
         justify-content: center;
         align-items: Center;
         font-size: 32px;
-        color: rgba(0, 0, 0, 0.85);
+        color: var(--color-text-primary);
         font-family: "Myriad Pro", "Helvetica Neue", Arial, Helvetica,
           sans-serif;
         font-weight: 600;
@@ -129,7 +130,7 @@ export default {
       }
       .detail {
         font-size: 14px;
-        color: rgba(0, 0, 0, 0.45);
+        color: var(--color-text-secondary);
         margin-top: 12px;
         margin-bottom: 40px;
       }
@@ -141,13 +142,13 @@ export default {
       -moz-border-radius: 5px;
       background-clip: padding-box;
       padding: 35px 35px 15px 35px;
-      background: #fff;
-      border: 1px solid #eaeaea;
-      box-shadow: 0 0 25px #cac6c6;
+      background: var(--color-bg-tertiary);
+      border: 1px solid var(--color-border-secondary);
+      box-shadow: var(--color-shadow-popup);
       .title {
         margin: 0px auto 40px auto;
         text-align: center;
-        color: #505458;
+        color: var(--color-text-primary);
       }
       .remember {
         margin: 0px 0px 35px 0px;
@@ -168,7 +169,7 @@ export default {
   line-height: 50px;
   a {
     font-weight: 400;
-    color: #1c86ee;
+    color: var(--color-text-link);
     text-decoration: none;
   }
 }

@@ -9,7 +9,8 @@ const app = {
   state: {
     routerLoading: false, //路由的loading过渡
     routers: constantRouterMap, //路由表 用于生成左侧菜单
-    addRouters: [] //获取到的路由
+    addRouters: [], //获取到的路由
+    theme: 'light' // 当前主题: light | dark
   },
   mutations: {
     //修改路由loading状态
@@ -19,6 +20,19 @@ const app = {
     SET_ROUTERS: (state, routers) => {
       state.addRouters = routers;
       state.routers = constantRouterMap.concat(routers);
+    },
+    SET_THEME: (state, theme) => {
+      state.theme = theme;
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      try {
+        localStorage.setItem('dbm-theme', theme);
+      } catch (e) {
+        console.warn('Cannot save theme to localStorage:', e);
+      }
     }
   },
   actions: {
@@ -30,6 +44,34 @@ const app = {
         commit('SET_ROUTERS', accessedRouters);
         resolve(accessedRouters);
       })
+    },
+    initTheme({ commit }) {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem('dbm-theme');
+      } catch (e) {
+        console.warn('Cannot read theme from localStorage:', e);
+      }
+      
+      if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
+        commit('SET_THEME', savedTheme);
+        return savedTheme;
+      }
+      
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = prefersDark ? 'dark' : 'light';
+      commit('SET_THEME', theme);
+      return theme;
+    },
+    toggleTheme({ commit, state }) {
+      const newTheme = state.theme === 'light' ? 'dark' : 'light';
+      commit('SET_THEME', newTheme);
+      return newTheme;
+    },
+    setTheme({ commit }, theme) {
+      if (theme === 'light' || theme === 'dark') {
+        commit('SET_THEME', theme);
+      }
     }
   }
 }

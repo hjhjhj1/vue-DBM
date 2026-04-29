@@ -47,11 +47,11 @@ export default {
   width: 100%;
   height: 100%;
   margin: 0 auto;
-  background: #f5f7f9;
+  background: var(--color-bg-primary);
   .footer-content {
     font-weight: 400;
     font-size: 15px;
-    color: #1c86ee;
+    color: var(--color-text-link);
     text-decoration: none;
   }
 }

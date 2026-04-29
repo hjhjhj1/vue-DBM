@@ -4,6 +4,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <script>
+    (function() {
+      try {
+        var savedTheme = localStorage.getItem('dbm-theme');
+        var theme;
+        if (savedTheme && (savedTheme === 'light' || savedTheme === 'dark')) {
+          theme = savedTheme;
+        } else {
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          theme = prefersDark ? 'dark' : 'light';
+        }
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        console.warn('Theme initialization failed:', e);
+      }
+    })();
+  </script>
 
   <script src="https://cdn.bootcss.com/axios/0.18.0/axios.min.js"></script>
   <script src="https://cdn.bootcss.com/vue/2.5.16/vue.min.js"></script>
