@@ -5,6 +5,8 @@
 
 <script>
 import echarts from "echarts";
+import { mapGetters } from "vuex";
+
 export default {
   name: "line-chart",
   components: {},
@@ -12,7 +14,8 @@ export default {
     return {
       id: this.generatorOnlyId(),
       chartHeight: "500px",
-      chartWidth: "1000px"
+      chartWidth: "1000px",
+      chart: null
     };
   },
   props: {
@@ -68,6 +71,7 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(["theme"]),
     xAxisData() {
       return this.chartData.map(function(item) {
         return item[0];
@@ -77,17 +81,35 @@ export default {
       return this.chartData.map(function(item) {
         return item[1];
       });
+    },
+    chartColors() {
+      return this.theme === 'dark' 
+        ? ['#409eff', '#67c23a', '#e6a23c', '#f56c6c', '#909399', '#00d4ff', '#ff6b9d', '#c468ff']
+        : ['#3398DB', '#67c23a', '#e6a23c', '#f56c6c', '#909399', '#00d4ff', '#ff6b9d', '#c468ff'];
+    },
+    textColor() {
+      return this.theme === 'dark' ? '#a3a6ad' : '#606266';
+    },
+    axisLineColor() {
+      return this.theme === 'dark' ? '#303030' : '#ebeef5';
+    },
+    splitLineColor() {
+      return this.theme === 'dark' ? '#303030' : '#ebeef5';
+    },
+    tooltipBgColor() {
+      return this.theme === 'dark' ? '#2a2a2a' : 'rgba(255, 255, 255, 0.95)';
+    },
+    tooltipBorderColor() {
+      return this.theme === 'dark' ? '#4c4d4f' : 'rgba(50, 50, 50, 0.3)';
     }
   },
   methods: {
-    // 生成图表的唯一ID
     generatorOnlyId() {
       return (
         this.$moment().format("YYYYMMDDHHmmssSSS") +
         Math.floor(Math.random() * 10000)
       );
     },
-    // 生成渲染图表div的宽度与高度
     generatorWithAndHeight() {
       this.chartWidth = `${
         this.width ? this.width : document.body.offsetWidth * 0.8
@@ -96,13 +118,83 @@ export default {
         this.height ? this.height : document.body.offsetHeight * 0.6
       }px`;
     },
-    // 绘制图表
+    getBaseOption() {
+      return {
+        color: this.chartColors,
+        title: {
+          text: this.titleText,
+          subtext: this.subText,
+          x: "center",
+          textStyle: {
+            color: this.textColor
+          },
+          subtextStyle: {
+            color: this.textColor
+          }
+        },
+        tooltip: {
+          backgroundColor: this.tooltipBgColor,
+          borderColor: this.tooltipBorderColor,
+          textStyle: {
+            color: this.textColor
+          }
+        },
+        legend: {
+          textStyle: {
+            color: this.textColor
+          }
+        }
+      };
+    },
+    getAxisOption() {
+      return {
+        xAxis: {
+          type: "category",
+          axisLine: {
+            lineStyle: {
+              color: this.axisLineColor
+            }
+          },
+          axisLabel: {
+            color: this.textColor
+          },
+          axisTick: {
+            lineStyle: {
+              color: this.axisLineColor
+            }
+          }
+        },
+        yAxis: {
+          type: "value",
+          axisLine: {
+            lineStyle: {
+              color: this.axisLineColor
+            }
+          },
+          axisLabel: {
+            color: this.textColor
+          },
+          splitLine: {
+            lineStyle: {
+              color: this.splitLineColor
+            }
+          }
+        }
+      };
+    },
     drawChart() {
+      if (this.chart) {
+        this.chart.dispose();
+      }
+      
       let chart = echarts.init(document.getElementById(this.id));
       if (chart == undefined) {
         console.error(`echarts init dom id ${this.id} failed`);
         return;
       }
+      
+      this.chart = chart;
+      
       switch (this.chartType) {
         case "line":
           chart.setOption(this.generatorLineOption());
@@ -117,53 +209,57 @@ export default {
           console.error(`chartType ${this.chartType} is invalid`);
           break;
       }
+      
       let self = this;
       let work = null;
       window.addEventListener("resize", function() {
         self.generatorWithAndHeight();
         if (work == null) {
           work = setTimeout(function() {
-            chart.resize();
+            if (self.chart) {
+              self.chart.resize();
+            }
             work = null;
           }, 100);
         }
       });
     },
     generatorLineOption() {
+      const baseOption = this.getBaseOption();
+      const axisOption = this.getAxisOption();
       return {
-        title: {
-          text: this.titleText,
-          subtext: this.subText,
-          x: "center"
-        },
+        ...baseOption,
+        ...axisOption,
         xAxis: {
-          type: "category",
+          ...axisOption.xAxis,
           data: this.xAxisData
-        },
-        yAxis: {
-          type: "value"
         },
         series: [
           {
             data: this.yAxisData,
-            type: "line"
+            type: "line",
+            itemStyle: {
+              color: this.chartColors[0]
+            },
+            lineStyle: {
+              color: this.chartColors[0]
+            }
           }
         ]
       };
     },
     generatorBarOption() {
+      const baseOption = this.getBaseOption();
+      const axisOption = this.getAxisOption();
       return {
-        title: {
-          text: this.titleText,
-          subtext: this.subText,
-          x: "center"
-        },
-        color: ["#3398DB"],
+        ...baseOption,
+        ...axisOption,
+        color: this.chartColors,
         tooltip: {
+          ...baseOption.tooltip,
           trigger: "axis",
           axisPointer: {
-            // 坐标轴指示器，坐标轴触发有效
-            type: "shadow" // 默认为直线，可选为：'line' | 'shadow'
+            type: "shadow"
           }
         },
         grid: {
@@ -174,6 +270,7 @@ export default {
         },
         xAxis: [
           {
+            ...axisOption.xAxis,
             type: "category",
             data: this.xAxisData,
             axisTick: {
@@ -183,6 +280,7 @@ export default {
         ],
         yAxis: [
           {
+            ...axisOption.yAxis,
             type: "value"
           }
         ],
@@ -191,7 +289,10 @@ export default {
             name: this.yText,
             type: "bar",
             barWidth: "60%",
-            data: this.yAxisData
+            data: this.yAxisData,
+            itemStyle: {
+              color: this.chartColors[0]
+            }
           }
         ]
       };
@@ -204,17 +305,16 @@ export default {
           name: this.xAxisData[index]
         });
       }
+      const baseOption = this.getBaseOption();
       return {
-        title: {
-          text: this.titleText,
-          subtext: this.subText,
-          x: "center"
-        },
+        ...baseOption,
         tooltip: {
+          ...baseOption.tooltip,
           trigger: "item",
           formatter: "{a} <br/>{b} : {c} ({d}%)"
         },
         legend: {
+          ...baseOption.legend,
           orient: "vertical",
           left: "left",
           data: this.xAxisData
@@ -238,12 +338,24 @@ export default {
       };
     }
   },
-  watch: {},
+  watch: {
+    theme() {
+      if (this.chart) {
+        this.drawChart();
+      }
+    }
+  },
   mounted() {
     this.drawChart();
   },
   created() {
     this.generatorWithAndHeight();
+  },
+  beforeDestroy() {
+    if (this.chart) {
+      this.chart.dispose();
+      this.chart = null;
+    }
   }
 };
 </script>
@@ -252,10 +364,6 @@ export default {
 .chart {
   text-align: center;
   margin: 0 auto;
-  /* position: relative;
-  left: 50%;
-  margin-left: -45%;
-  box-shadow: 0 0 10px #726dd1;
-  border-radius: 10px; */
+  background-color: var(--color-chart-bg);
 }
 </style>

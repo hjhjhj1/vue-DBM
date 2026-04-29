@@ -11,12 +11,11 @@
       <el-col v-if="isLogin" :xs="14" :sm="12" :md="10" :lg="8" :xl="6">
         <div class="system-user">
           <div class="tools">
-            <!-- <el-button icon="icon dbm d-icon-tongzhi"></el-button> -->
-            <!-- <el-button>
-              <el-badge is-dot class="item">
-                <i class="icon dbm d-icon-tongzhi"></i>
-              </el-badge>
-            </el-button> -->
+            <el-tooltip :content="theme === 'dark' ? '切换到浅色模式' : '切换到深色模式'" placement="bottom">
+              <span class="theme-toggle" @click="toggleTheme">
+                <i :class="theme === 'dark' ? 'el-icon-sunny' : 'el-icon-moon'"></i>
+              </span>
+            </el-tooltip>
           </div>
           <el-dropdown @command="userCommand">
             <span class="userinfo-inner">
@@ -43,7 +42,7 @@ export default {
   },
   props: {},
   computed: {
-    ...mapGetters(["avatar", "name", "introduction", "isLogin"])
+    ...mapGetters(["avatar", "name", "introduction", "isLogin", "theme"])
   },
   methods: {
     userCommand(command) {
@@ -54,6 +53,9 @@ export default {
           this.$store.dispatch("LogOut").then(() => location.reload());
           break;
       }
+    },
+    toggleTheme() {
+      this.$store.dispatch("toggleTheme");
     }
   },
   watch: {},
@@ -65,7 +67,7 @@ export default {
 .layout-header {
   position: absolute;
   width: 100%;
-  background: #495060;
+  background: var(--color-bg-header);
   line-height: 64px;
   height: 64px;
   top: 0;
@@ -84,7 +86,7 @@ export default {
     .title {
       font-size: 18px;
       font-weight: bold;
-      color: azure;
+      color: var(--color-text-header);
       line-height: 64px;
     }
   }
@@ -93,7 +95,7 @@ export default {
     float: right;
     padding-right: 16px;
     .userinfo-inner {
-      color: #fff;
+      color: var(--color-text-header);
       font-size: 16px;
       cursor: pointer;
       img {
@@ -107,6 +109,21 @@ export default {
     .tools {
       float: left;
       padding-right: 16px;
+      .theme-toggle {
+        cursor: pointer;
+        display: inline-block;
+        line-height: 64px;
+        vertical-align: middle;
+        i {
+          font-size: 20px;
+          color: var(--color-text-header);
+          transition: transform 0.3s ease, color 0.3s ease;
+        }
+        &:hover i {
+          color: var(--color-primary);
+          transform: rotate(180deg);
+        }
+      }
     }
   }
 }
