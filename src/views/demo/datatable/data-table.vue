@@ -18,7 +18,7 @@
                 <a @click.prevent="openVersionHistory" class="version-btn">
                   <i class="dbm d-icon-history"></i>
                   <span class="action-text">历史</span>
-                  <Badge :count="versionCount" :max="99" v-if="versionCount > 0"></Badge>
+                  <el-badge :value="versionCount" :max="99" v-if="versionCount > 0" class="version-badge"></el-badge>
                 </a>
               </el-tooltip>
               &nbsp;&nbsp;
@@ -581,6 +581,12 @@ export default {
         
         .version-btn {
           position: relative;
+          
+          .version-badge {
+            position: absolute;
+            top: -8px;
+            right: -12px;
+          }
         }
       }
       .header-right {
