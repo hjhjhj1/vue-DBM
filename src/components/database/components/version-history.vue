@@ -1,10 +1,11 @@
 <template>
-  <Modal
-    v-model="visible"
+  <el-dialog
+    :visible.sync="visible"
     :title="showDiff ? '版本对比' : '版本历史'"
-    :width="showDiff ? 1200 : 700"
-    :mask-closable="false"
-    @on-visible-change="onVisibleChange"
+    :width="showDiff ? '1200px' : '700px'"
+    :close-on-click-modal="false"
+    @open="onDialogOpen"
+    custom-class="version-history-dialog"
   >
     <div v-if="!showDiff" class="version-history-container">
       <div class="version-header">
@@ -13,14 +14,14 @@
           <span class="version-count">共 {{ versions.length }} 个版本</span>
         </div>
         <div class="header-right">
-          <Button type="text" @click="refreshVersions">
-            <Icon type="ios-refresh" /> 刷新
-          </Button>
+          <el-button type="text" @click="refreshVersions">
+            <i class="el-icon-refresh"></i> 刷新
+          </el-button>
         </div>
       </div>
 
       <div v-if="versions.length === 0" class="empty-versions">
-        <Icon type="ios-information-circle-outline" size="48" />
+        <i class="el-icon-info" style="font-size: 48px; color: #909399;"></i>
         <p>暂无历史版本</p>
         <p class="tip">保存数据后会自动创建版本</p>
       </div>
@@ -33,12 +34,12 @@
           @click="toggleSelectVersion(version)"
         >
           <div class="version-checkbox">
-            <Checkbox :value="selectedVersions.includes(version.versionId)" @click.stop />
+            <el-checkbox :value="selectedVersions.includes(version.versionId)" @click.stop></el-checkbox>
           </div>
           <div class="version-info">
             <div class="version-title">
               <span class="version-number">版本 {{ version.versionNumber }}</span>
-              <Tag v-if="index === 0" color="blue">当前</Tag>
+              <el-tag v-if="index === 0" type="primary" effect="light" size="small">当前</el-tag>
               <span class="version-time">{{ version.savedAt }}</span>
             </div>
             <div class="version-detail">
@@ -48,25 +49,25 @@
             </div>
           </div>
           <div class="version-actions">
-            <Tooltip content="恢复到此版本">
-              <Button type="text" size="small" @click.stop="restoreVersion(version)">
-                <Icon type="ios-undo" /> 恢复
-              </Button>
-            </Tooltip>
-            <Tooltip content="对比差异">
-              <Button type="text" size="small" @click.stop="quickCompare(version, index)">
-                <Icon type="ios-eye" /> 对比
-              </Button>
-            </Tooltip>
+            <el-tooltip content="恢复到此版本" placement="top">
+              <el-button type="text" size="small" @click.stop="restoreVersion(version)">
+                <i class="el-icon-refresh-left"></i> 恢复
+              </el-button>
+            </el-tooltip>
+            <el-tooltip content="对比差异" placement="top">
+              <el-button type="text" size="small" @click.stop="quickCompare(version, index)">
+                <i class="el-icon-view"></i> 对比
+              </el-button>
+            </el-tooltip>
           </div>
         </div>
       </div>
 
       <div class="version-footer-actions" v-if="selectedVersions.length >= 2">
-        <Button type="primary" @click="startCompare">
-          <Icon type="ios-eye" /> 对比选中的版本
-        </Button>
-        <Button type="text" @click="clearSelection">清除选择</Button>
+        <el-button type="primary" @click="startCompare">
+          <i class="el-icon-view"></i> 对比选中的版本
+        </el-button>
+        <el-button type="text" @click="clearSelection">清除选择</el-button>
       </div>
     </div>
 
@@ -79,7 +80,7 @@
             <span class="time">{{ diffVersion1 ? diffVersion1.savedAt : '' }}</span>
           </div>
           <div class="diff-arrow">
-            <Icon type="ios-arrow-forward" size="20" />
+            <i class="el-icon-arrow-right" style="font-size: 20px; color: #909399;"></i>
           </div>
           <div class="version-right">
             <span class="label">新版本:</span>
@@ -87,53 +88,53 @@
             <span class="time">{{ diffVersion2 ? diffVersion2.savedAt : '' }}</span>
           </div>
         </div>
-        <Button type="text" @click="backToList">
-          <Icon type="ios-arrow-back" /> 返回列表
-        </Button>
+        <el-button type="text" @click="backToList">
+          <i class="el-icon-arrow-left"></i> 返回列表
+        </el-button>
       </div>
 
       <div v-if="diffResult" class="diff-summary">
-        <Row :gutter="16">
-          <Col :span="6">
+        <el-row :gutter="16">
+          <el-col :span="6">
             <div class="stat-item">
               <span class="stat-label">总变更</span>
               <span class="stat-value">{{ diffResult.summary.totalChanges }}</span>
             </div>
-          </Col>
-          <Col :span="6">
+          </el-col>
+          <el-col :span="6">
             <div class="stat-item added">
               <span class="stat-label">新增</span>
               <span class="stat-value">{{ diffResult.rows.added.length + diffResult.cols.added.length }}</span>
             </div>
-          </Col>
-          <Col :span="6">
+          </el-col>
+          <el-col :span="6">
             <div class="stat-item modified">
               <span class="stat-label">修改</span>
               <span class="stat-value">{{ diffResult.rows.modified.length + diffResult.cols.modified.length }}</span>
             </div>
-          </Col>
-          <Col :span="6">
+          </el-col>
+          <el-col :span="6">
             <div class="stat-item removed">
               <span class="stat-label">删除</span>
               <span class="stat-value">{{ diffResult.rows.removed.length + diffResult.cols.removed.length }}</span>
             </div>
-          </Col>
-        </Row>
+          </el-col>
+        </el-row>
       </div>
 
       <div class="diff-tabs">
-        <Tabs v-model="activeTab">
-          <TabPane label="数据行变更" name="rows">
+        <el-tabs v-model="activeTab">
+          <el-tab-pane label="数据行变更" name="rows">
             <div class="diff-rows-content">
               <div v-if="diffResult && diffResult.rows.added.length === 0 && diffResult.rows.modified.length === 0 && diffResult.rows.removed.length === 0" class="no-changes">
-                <Icon type="ios-checkmark-circle" size="32" />
+                <i class="el-icon-success" style="font-size: 32px; color: #67c23a;"></i>
                 <p>数据行无变更</p>
               </div>
               
               <div v-for="item in allRowDiffs" :key="item.id" :class="['diff-row-item', item.type]">
                 <div class="diff-row-header">
                   <span class="type-tag" :class="item.type">
-                    <Icon :type="getTypeIcon(item.type)" />
+                    <i :class="getTypeIcon(item.type)"></i>
                     {{ getTypeLabel(item.type) }}
                   </span>
                   <span class="row-index">
@@ -201,19 +202,19 @@
                 </div>
               </div>
             </div>
-          </TabPane>
+          </el-tab-pane>
 
-          <TabPane label="字段定义变更" name="cols">
+          <el-tab-pane label="字段定义变更" name="cols">
             <div class="diff-cols-content">
               <div v-if="diffResult && diffResult.cols.added.length === 0 && diffResult.cols.modified.length === 0 && diffResult.cols.removed.length === 0" class="no-changes">
-                <Icon type="ios-checkmark-circle" size="32" />
+                <i class="el-icon-success" style="font-size: 32px; color: #67c23a;"></i>
                 <p>字段定义无变更</p>
               </div>
               
               <div v-for="item in allColDiffs" :key="item.key" :class="['diff-col-item', item.type]">
                 <div class="diff-col-header">
                   <span class="type-tag" :class="item.type">
-                    <Icon :type="getTypeIcon(item.type)" />
+                    <i :class="getTypeIcon(item.type)"></i>
                     {{ getTypeLabel(item.type) }}
                   </span>
                   <span class="col-name">字段: {{ item.key }}</span>
@@ -279,15 +280,15 @@
                 </div>
               </div>
             </div>
-          </TabPane>
-        </Tabs>
+          </el-tab-pane>
+        </el-tabs>
       </div>
     </div>
 
-    <div slot="footer" v-if="showDiff">
-      <Button @click="backToList">返回列表</Button>
-    </div>
-  </Modal>
+    <span slot="footer" v-if="showDiff">
+      <el-button @click="backToList">返回列表</el-button>
+    </span>
+  </el-dialog>
 </template>
 
 <script>
@@ -343,17 +344,15 @@ export default {
     }
   },
   methods: {
-    onVisibleChange(visible) {
-      if (visible) {
-        this.loadVersions();
-      }
+    onDialogOpen() {
+      this.loadVersions();
     },
     loadVersions() {
       this.versions = getVersions(this.tableName);
     },
     refreshVersions() {
       this.loadVersions();
-      this.$Message.success('已刷新');
+      this.$message.success('已刷新');
     },
     toggleSelectVersion(version) {
       const index = this.selectedVersions.indexOf(version.versionId);
@@ -361,7 +360,7 @@ export default {
         this.selectedVersions.splice(index, 1);
       } else {
         if (this.selectedVersions.length >= 2) {
-          this.$Message.warning('最多只能选择两个版本进行对比');
+          this.$message.warning('最多只能选择两个版本进行对比');
           return;
         }
         this.selectedVersions.push(version.versionId);
@@ -372,7 +371,7 @@ export default {
     },
     startCompare() {
       if (this.selectedVersions.length !== 2) {
-        this.$Message.warning('请选择两个版本进行对比');
+        this.$message.warning('请选择两个版本进行对比');
         return;
       }
       
@@ -405,7 +404,7 @@ export default {
         this.diffResult = diffVersions(version, prevVersion);
         this.showDiff = true;
       } else {
-        this.$Message.info('需要至少两个版本才能对比');
+        this.$message.info('需要至少两个版本才能对比');
       }
     },
     backToList() {
@@ -416,20 +415,24 @@ export default {
       this.selectedVersions = [];
     },
     restoreVersion(version) {
-      this.$Modal.confirm({
-        title: '确认恢复',
-        content: `确定要恢复到"版本 ${version.versionNumber}"吗？\n当前数据将自动保存为新版本。`,
-        onOk: () => {
-          this.$emit('on-restore', version);
+      this.$confirm(
+        `确定要恢复到"版本 ${version.versionNumber}"吗？\n当前数据将自动保存为新版本。`,
+        '确认恢复',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning'
         }
-      });
+      ).then(() => {
+        this.$emit('on-restore', version);
+      }).catch(() => {});
     },
     getTypeIcon(type) {
       switch (type) {
-        case 'added': return 'ios-add-circle';
-        case 'modified': return 'ios-create';
-        case 'removed': return 'ios-remove-circle';
-        default: return 'ios-information';
+        case 'added': return 'el-icon-circle-plus-outline';
+        case 'modified': return 'el-icon-edit';
+        case 'removed': return 'el-icon-remove-outline';
+        default: return 'el-icon-info';
       }
     },
     getTypeLabel(type) {
@@ -448,6 +451,12 @@ export default {
 </script>
 
 <style lang="less" scoped>
+.version-history-dialog {
+  /deep/ .el-dialog__body {
+    padding: 16px 20px;
+  }
+}
+
 .version-history-container {
   max-height: 500px;
   overflow-y: auto;
@@ -498,13 +507,13 @@ export default {
     transition: all 0.2s;
     
     &:hover {
-      border-color: #2d8cf0;
-      background-color: #f8faff;
+      border-color: #409eff;
+      background-color: #f5f7fa;
     }
     
     &.selected {
-      border-color: #2d8cf0;
-      background-color: #e6f7ff;
+      border-color: #409eff;
+      background-color: #ecf5ff;
     }
     
     .version-checkbox {
@@ -632,9 +641,9 @@ export default {
       color: #1a1a1a;
     }
     
-    &.added .stat-value { color: #52c41a; }
-    &.modified .stat-value { color: #1890ff; }
-    &.removed .stat-value { color: #f5222d; }
+    &.added .stat-value { color: #67c23a; }
+    &.modified .stat-value { color: #409eff; }
+    &.removed .stat-value { color: #f56c6c; }
   }
 }
 
@@ -647,7 +656,7 @@ export default {
   .no-changes {
     text-align: center;
     padding: 40px;
-    color: #52c41a;
+    color: #67c23a;
   }
 }
 
@@ -666,7 +675,7 @@ export default {
   }
   
   &.removed {
-    border-color: #ffa39e;
+    border-color: #ffbb96;
   }
   
   .diff-row-header, .diff-col-header {
@@ -687,17 +696,17 @@ export default {
       
       &.added {
         background: #f6ffed;
-        color: #52c41a;
+        color: #67c23a;
       }
       
       &.modified {
-        background: #e6f7ff;
-        color: #1890ff;
+        background: #ecf5ff;
+        color: #409eff;
       }
       
       &.removed {
-        background: #fff1f0;
-        color: #f5222d;
+        background: #fef0f0;
+        color: #f56c6c;
       }
     }
     
@@ -752,12 +761,12 @@ export default {
           color: #1a1a1a;
           
           &.old {
-            color: #f5222d;
+            color: #f56c6c;
             text-decoration: line-through;
           }
           
           &.new {
-            color: #52c41a;
+            color: #67c23a;
           }
         }
         
@@ -781,9 +790,9 @@ export default {
     }
     
     &.added { background: #f6ffed; }
-    &.removed { background: #fff1f0; }
-    &.old { background: #fff2e8; }
-    &.new { background: #e6fffb; }
+    &.removed { background: #fef0f0; }
+    &.old { background: #fff7ed; }
+    &.new { background: #f0f9ff; }
   }
 }
 </style>
