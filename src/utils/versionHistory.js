@@ -9,8 +9,12 @@ function generateVersionId() {
   return 'v_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
 }
 
+function utf8ToB64(str) {
+  return window.btoa(unescape(encodeURIComponent(str)));
+}
+
 function getStorageKey(tableName) {
-  return STORAGE_KEY_PREFIX + btoa(tableName);
+  return STORAGE_KEY_PREFIX + utf8ToB64(tableName);
 }
 
 function getCurrentUser() {
