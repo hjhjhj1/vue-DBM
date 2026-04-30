@@ -7,6 +7,21 @@
             <div class="header-left">
               <i class="dbm d-icon-3501shuju"></i>
               {{table.tableName}} &nbsp;&nbsp;
+              <el-tooltip content="保存当前版本" effect="light">
+                <a @click.prevent="saveVersion">
+                  <i class="dbm d-icon-save"></i>
+                  <span class="action-text">保存</span>
+                </a>
+              </el-tooltip>
+              &nbsp;&nbsp;
+              <el-tooltip content="版本历史" effect="light">
+                <a @click.prevent="openVersionHistory" class="version-btn">
+                  <i class="dbm d-icon-history"></i>
+                  <span class="action-text">历史</span>
+                  <Badge :count="versionCount" :max="99" v-if="versionCount > 0"></Badge>
+                </a>
+              </el-tooltip>
+              &nbsp;&nbsp;
               <el-tooltip content="导出表格数据" effect="light">
                 <a @click.prevent="exportData">
                   <i class="dbm d-icon-download"></i>
@@ -52,6 +67,12 @@
       </div>
     </div>
     <files-preview :fileValue="filePreview.rowData[filePreview.field]" :initIndex="filePreview.initIndex" :showPreview="filePreview.showPreview" @close="filePreviewClose" @delete="filePreviewDelete"></files-preview>
+    
+    <version-history
+      v-model="showVersionHistory"
+      :table-name="table.tableName"
+      @on-restore="restoreVersion"
+    ></version-history>
   </div>
 </template>
 
@@ -67,6 +88,9 @@ import TextColumn from "@/components/business/text-column.vue";
 import NumberColumn from "@/components/business/number-column.vue";
 import FileColumn from "@/components/business/file-column.vue";
 import DatetimeColumn from "@/components/business/datetime-column.vue";
+import VersionHistory from "@/components/database/components/version-history.vue";
+import { saveVersion, getVersions, getVersion } from "@/utils/versionHistory";
+import deepClone from "@/utils/deepClone.js";
 
 export default {
   name: "datatable",
@@ -78,7 +102,8 @@ export default {
     TextColumn,
     NumberColumn,
     FileColumn,
-    DatetimeColumn
+    DatetimeColumn,
+    VersionHistory
   },
   data() {
     return {
@@ -112,7 +137,8 @@ export default {
       rowHeight: 35,
       minHeight: 300,
       clearFilterFlag: false,
-      dataFilterRules: {}
+      dataFilterRules: {},
+      showVersionHistory: false
     };
   },
   computed: {
@@ -124,6 +150,10 @@ export default {
           column.visiable != undefined && column.visiable == true ? 1 : 0;
       }
       return count;
+    },
+    versionCount() {
+      if (!this.table || !this.table.tableName) return 0;
+      return getVersions(this.table.tableName).length;
     }
   },
   methods: {
@@ -394,6 +424,52 @@ export default {
       else dataRule = this.dataFilterRules["varchar"];
       for (let index in dataRule)
         if (dataRule[index].name == ruleName) return dataRule[index].title;
+    },
+    saveVersion() {
+      if (!this.table || !this.table.tableName) {
+        this.$Message.warning('请先选择一个表');
+        return;
+      }
+      
+      const version = saveVersion(
+        this.table.tableName,
+        this.table.cols,
+        this.tableData,
+        '手动保存'
+      );
+      
+      this.$Message.success({
+        content: `版本已保存 (版本 ${version.versionNumber})`,
+        duration: 2
+      });
+    },
+    openVersionHistory() {
+      this.showVersionHistory = true;
+    },
+    restoreVersion(version) {
+      if (!version || !version.data) {
+        this.$Message.error('版本数据无效');
+        return;
+      }
+      
+      saveVersion(
+        this.table.tableName,
+        this.table.cols,
+        this.tableData,
+        '恢复前自动备份'
+      );
+      
+      this.table.cols = deepClone(version.data.cols);
+      this.tableData = deepClone(version.data.tableData);
+      
+      this.initColumns();
+      
+      this.$Message.success({
+        content: `已恢复到版本 ${version.versionNumber}`,
+        duration: 2
+      });
+      
+      this.showVersionHistory = false;
     }
   },
   watch: {},
@@ -451,6 +527,19 @@ export default {
     this.pagination.totalCount = table.dataCount;
     this.initColumns();
     this.getData();
+  },
+  mounted() {
+    this.$nextTick(() => {
+      const existingVersions = getVersions(this.table.tableName);
+      if (existingVersions.length === 0 && this.tableData.length > 0) {
+        saveVersion(
+          this.table.tableName,
+          this.table.cols,
+          this.tableData,
+          '初始版本'
+        );
+      }
+    });
   }
 };
 </script>
@@ -474,10 +563,24 @@ export default {
       .header-left {
         float: left;
         margin-left: 16px;
+        a {
+          position: relative;
+          display: inline-block;
+          margin-right: 8px;
+          
+          .action-text {
+            margin-left: 4px;
+            font-size: 14px;
+          }
+        }
         i {
           color: #008b8b;
           font-size: 18px;
           cursor: pointer;
+        }
+        
+        .version-btn {
+          position: relative;
         }
       }
       .header-right {
